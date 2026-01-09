@@ -1,0 +1,74 @@
+output: default
+streamtags: []
+groups:
+  n3wFtb:
+    name: Format for Splunk Output
+    disabled: true
+    index: 4
+asyncFuncTimeout: 1000
+functions:
+  - id: comment
+    filter: "true"
+    disabled: null
+    conf:
+      comment: Process Wiz Configuration Findings data
+  - id: comment
+    filter: "true"
+    disabled: null
+    conf:
+      comment: "Author: Cribl Packs Team"
+  - id: serde
+    filter: "true"
+    disabled: null
+    conf:
+      mode: extract
+      type: json
+      srcField: _raw
+      fieldFilterExpr: value !== '' && value !== null
+  - id: eval
+    filter: "true"
+    disabled: null
+    conf:
+      keep: []
+      remove:
+        - _raw
+  - id: serialize
+    filter: "true"
+    disabled: true
+    conf:
+      type: json
+      dstField: _raw
+      fields:
+        - "!cribl_*"
+        - "!_*"
+        - "!host"
+        - "!source"
+        - "!index"
+        - "!sourcetype"
+        - "*"
+    groupId: n3wFtb
+  - id: eval
+    filter: "true"
+    disabled: true
+    conf:
+      add:
+        - disabled: false
+          name: sourcetype
+          value: "'wiz:configuration_findings'"
+        - disabled: false
+          name: source
+          value: "source ? source : __packsource"
+        - disabled: false
+          name: index
+          value: index || C.vars['wiz_default_splunk_index']
+      keep:
+        - cribl_*
+        - _*
+        - host
+        - source
+        - sourcetype
+        - index
+      remove:
+        - "*"
+    groupId: n3wFtb
+description: ""

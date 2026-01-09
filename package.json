@@ -1,0 +1,1 @@
+{"version":"0.0.1","tags":{"streamtags":[],"dataType":["logs"]},"exports":[],"displayName":"Wiz Rest Collector IO","minLogStreamVersion":"4.15.0","description":"Collector Pack to process data from the Wiz API","author":"Cribl Packs Team","name":"cribl-wiz-rest-io"}

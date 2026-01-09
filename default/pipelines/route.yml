@@ -1,0 +1,59 @@
+id: default
+groups: {}
+comments: []
+routes:
+  - id: TPq8Al
+    name: cribl_wiz_auditlogs
+    final: true
+    disabled: false
+    pipeline: cribl_wiz_auditlogs
+    description: ""
+    enableOutputExpression: false
+    outputExpression: null
+    filter: __packsource == 'cribl-wiz-rest-io.auditlog'
+    clones: []
+    output: default
+  - id: ZZA7UM
+    name: cribl_wiz_vulnerabilities
+    final: true
+    disabled: false
+    pipeline: cribl_wiz_vulnerabilities
+    description: ""
+    enableOutputExpression: false
+    outputExpression: null
+    filter: __packsource == 'cribl-wiz-rest-io.vulnerabilities'
+    clones: []
+    output: default
+  - id: GHKSnY
+    name: cribl_wiz_configuration_findings
+    final: true
+    disabled: false
+    pipeline: cribl_wiz_configuration_findings
+    description: ""
+    enableOutputExpression: false
+    outputExpression: null
+    filter: __packsource == 'cribl-wiz-rest-io.configuration-findings'
+    clones: []
+    output: default
+  - id: NgPNae
+    name: cribl_wiz_issues
+    final: true
+    disabled: false
+    pipeline: cribl_wiz_issues
+    description: ""
+    enableOutputExpression: false
+    outputExpression: null
+    filter: __packsource == 'cribl-wiz-rest-io.issues'
+    clones: []
+    output: default
+  - id: default
+    name: default
+    final: true
+    disabled: false
+    pipeline: main
+    description: ""
+    enableOutputExpression: false
+    outputExpression: null
+    filter: "true"
+    clones: []
+    output: default

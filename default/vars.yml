@@ -1,0 +1,24 @@
+wiz_authentication_url:
+  type: string
+  lib: custom
+  description: "REQUIRED: Your URL for authenticating against the Wiz API"
+  value: "'https://auth.app.wiz.io/oauth/token'"
+wiz_graphql_url:
+  type: string
+  lib: custom
+  value: "'https://api.us17.app.wiz.io/graphql'"
+  description: "RERQUIRED: Your Wiz GraphQL URL"
+wiz_client_id:
+  type: string
+  lib: custom
+  description: "REQUIRED: Your Wiz API Client ID"
+  value: "'mlipebtwsndhxdmnzdwrxzmioivmcuvqxpiv73urpveco4rzevuhg'"
+wiz_client_secret:
+  type: encryptedString
+  lib: custom
+  description: "REQUIRED: Your Wiz API Client Secret"
+  value: YOUR_WIZ_CLIENT_SECRET
+wiz_default_splunk_index:
+  type: string
+  lib: custom
+  value: "'wiz'"
