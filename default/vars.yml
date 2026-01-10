@@ -12,7 +12,7 @@ wiz_client_id:
   type: string
   lib: custom
   description: "REQUIRED: Your Wiz API Client ID"
-  value: "'mlipebtwsndhxdmnzdwrxzmioivmcuvqxpiv73urpveco4rzevuhg'"
+  value: "'YOUR_WIZ_CLIENT_ID'"
 wiz_client_secret:
   type: encryptedString
   lib: custom
