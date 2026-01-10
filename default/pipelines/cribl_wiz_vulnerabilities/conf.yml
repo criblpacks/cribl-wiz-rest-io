@@ -32,6 +32,11 @@ functions:
       keep: []
       remove:
         - _raw
+      add:
+        - disabled: false
+          name: source
+          value: __packsource
+    description: Override source to make it unique
   - id: serialize
     filter: "true"
     disabled: true
