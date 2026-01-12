@@ -1,0 +1,534 @@
+in_wiz_auditlog:
+  type: collection
+  ttl: 4h
+  ignoreGroupJobsLimit: false
+  removeFields: []
+  resumeOnBoot: false
+  schedule:
+    cronSchedule: "*/5 * * * *"
+    maxConcurrentRuns: 1
+    skippable: true
+    run:
+      rescheduleDroppedTasks: true
+      maxTaskReschedule: 1
+      logLevel: info
+      jobTimeout: 60m
+      mode: run
+      timeRangeType: relative
+      timeWarning: {}
+      expression: "true"
+      minTaskSize: 1MB
+      maxTaskSize: 10MB
+      stateTracking:
+        stateUpdateExpression: "__timestampExtracted !== false && {latestTime:
+          (state.latestTime || 0) > _time ? state.latestTime : _time}"
+        stateMergeExpression: "(prevState.latestTime || 0) > newState.latestTime ?
+          prevState : newState"
+        enabled: true
+    enabled: false
+  streamtags: []
+  workerAffinity: false
+  collector:
+    conf:
+      discovery:
+        discoverType: none
+      collectMethod: post_with_body
+      pagination:
+        type: response_body
+        maxPages: 0
+        attribute:
+          - endCursor
+          - hasNextPage
+        lastPageExpr: hasNextPage === false
+      authentication: oauth
+      timeout: 0
+      useRoundRobinDns: false
+      disableTimeFilter: false
+      decodeUrl: true
+      rejectUnauthorized: false
+      captureHeaders: false
+      stopOnEmptyResults: false
+      safeHeaders: []
+      retryRules:
+        type: backoff
+        interval: 1000
+        limit: 5
+        multiplier: 2
+        maxIntervalMs: 20000
+        codes:
+          - 429
+          - 503
+        enableHeader: true
+        retryConnectTimeout: false
+        retryConnectReset: false
+        retryHeaderName: retry-after
+      __scheduling:
+        stateTracking: {}
+      loginUrl: "`${C.vars['wiz_authentication_url']}?client_id=${C.vars['wiz_client_\
+        id']}&client_secret=${C.vars['wiz_client_secret']}&audience=wiz-api&gra\
+        nt_type=client_credentials`"
+      authHeaderKey: Authorization
+      authHeaderExpr: "`Bearer ${token}`"
+      clientSecretParamName: unused
+      loginBody: "'content-type: application/x-www-form-urlencoded'"
+      getAuthTokenFromHeader: false
+      tokenRespAttribute: access_token
+      collectUrl: "`${C.vars['wiz_graphql_url']}`"
+      collectBody: "'{\"query\": \"query AuditLogTable($first: Int $after: String
+        $filterBy: AuditLogEntryFilters){auditLogEntries(first: $first after:
+        $after filterBy: $filterBy) {nodes {id action requestId status timestamp
+        actionParameters userAgent sourceIP serviceAccount {id name} user {id
+        name}} pageInfo {hasNextPage endCursor}}}\",\"variables\": {\"first\":
+        100' + `${endCursor ? ', \"after\": \"' + endCursor+'\",' : \",\"}` + '
+        \"filterBy\": {\"status\": [\"SUCCESS\",
+        \"FAILED\",\"INVALID\",\"ACCESS_DENIED\"], \"timestamp\": {\"after\":
+        \"' + `${state.latestTime ?
+        C.Time.strftime(state.latestTime,'%Y-%m-%dT%H:%M:%SZ') : earliest ?
+        C.Time.strftime(earliest,'%Y-%m-%dT%H:%M:%SZ') :
+        C.Time.strftime(Date.now()/1000 - (3600*24*7),'%Y-%m-%dT%H:%M:%SZ')}` +
+        '\",\"before\": \"' + `${latest ?
+        C.Time.strftime(latest,'%Y-%m-%dT%H:%M:%SZ') :
+        C.Time.strftime(Date.now()/1000,'%Y-%m-%dT%H:%M:%SZ')}` +
+        '\"}       }}}'"
+      collectRequestHeaders:
+        - name: accept
+          value: "'application/json'"
+        - name: content-type
+          value: "'application/json'"
+      clientSecretParamValue: SET_VARIABLE_INSTEAD
+      authRequestParams:
+        - name: client_id
+          value: "`${C.vars['wiz_client_id']}`"
+        - name: client_secret
+          value: "`${C.vars['wiz_client_secret']}`"
+        - name: audience
+          value: wiz-api
+        - name: grant_type
+          value: client_credentials
+      username: SET_VARIABLE_INSTEAD
+      password: SET_VARIABLE_INSTEAD
+      authRequestHeaders: []
+    destructive: false
+    type: rest
+  input:
+    type: collection
+    staleChannelFlushMs: 10000
+    sendToRoutes: true
+    preprocess:
+      disabled: true
+    throttleRatePerSec: "0"
+    breakerRulesets:
+      - Wiz Ruleset
+    metadata:
+      - name: __packsource
+        value: "'cribl-wiz-rest-io.auditlog'"
+  savedState: {}
+  notifications: []
+in_wiz_configuration_findings:
+  type: collection
+  ttl: 4h
+  ignoreGroupJobsLimit: false
+  removeFields: []
+  resumeOnBoot: false
+  schedule:
+    cronSchedule: "*/5 * * * *"
+    maxConcurrentRuns: 1
+    skippable: true
+    run:
+      rescheduleDroppedTasks: true
+      maxTaskReschedule: 1
+      logLevel: info
+      jobTimeout: 60m
+      mode: run
+      timeRangeType: relative
+      timeWarning: {}
+      expression: "true"
+      minTaskSize: 1MB
+      maxTaskSize: 10MB
+      stateTracking:
+        stateUpdateExpression: "__timestampExtracted !== false && {latestTime:
+          (state.latestTime || 0) > _time ? state.latestTime : _time}"
+        stateMergeExpression: "(prevState.latestTime || 0) > newState.latestTime ?
+          prevState : newState"
+        enabled: true
+    enabled: false
+  streamtags: []
+  workerAffinity: false
+  collector:
+    conf:
+      discovery:
+        discoverType: none
+      collectMethod: post_with_body
+      pagination:
+        type: response_body
+        maxPages: 0
+        attribute:
+          - endCursor
+          - hasNextPage
+        lastPageExpr: hasNextPage === false
+      authentication: oauth
+      timeout: 0
+      useRoundRobinDns: false
+      disableTimeFilter: false
+      decodeUrl: true
+      rejectUnauthorized: false
+      captureHeaders: false
+      stopOnEmptyResults: false
+      safeHeaders: []
+      retryRules:
+        type: backoff
+        interval: 1000
+        limit: 5
+        multiplier: 2
+        maxIntervalMs: 20000
+        codes:
+          - 429
+          - 503
+        enableHeader: true
+        retryConnectTimeout: false
+        retryConnectReset: false
+        retryHeaderName: retry-after
+      __scheduling:
+        stateTracking: {}
+      loginUrl: "`${C.vars['wiz_authentication_url']}?client_id=${C.vars['wiz_client_\
+        id']}&client_secret=${C.vars['wiz_client_secret']}&audience=wiz-api&gra\
+        nt_type=client_credentials`"
+      authHeaderKey: Authorization
+      authHeaderExpr: "`Bearer ${token}`"
+      clientSecretParamName: unused
+      loginBody: "'content-type: application/x-www-form-urlencoded'"
+      getAuthTokenFromHeader: false
+      tokenRespAttribute: access_token
+      collectUrl: "`${C.vars['wiz_graphql_url']}`"
+      collectBody: "'{\"query\": \"query CloudConfigurationFindingsPage($filterBy:
+        ConfigurationFindingFilters $first: Int $after: String $orderBy:
+        ConfigurationFindingOrder ) { configurationFindings(filterBy: $filterBy
+        first: $first after: $after orderBy: $orderBy) {nodes {id
+        targetExternalId targetObjectProviderUniqueId firstSeenAt severity
+        result status remediation resource {id providerId name nativeType type
+        region subscription {id name externalId cloudProvider} projects {id name
+        riskProfile {businessImpact}} tags {key value}} rule {id graphId name
+        description remediationInstructions functionAsControl}
+        securitySubCategories {id title category {id name framework {id name}}}
+        ignoreRules {id name enabled expiredAt}} pageInfo {hasNextPage
+        endCursor}}}\",\"variables\": {\"first\": 100' + `${endCursor ? ',
+        \"after\": \"' + endCursor+'\",' : \",\"}` + ' \"filterBy\": {\"id\":
+        [], \"source\": [], \"rule\": {\"id\": [], \"name\": [],
+        \"description\": []}, \"result\":
+        [\"PASS\",\"FAIL\",\"ERROR\",\"NOT_ASSESSED\"], \"severity\": [\"NONE\",
+        \"LOW\", \"MEDIUM\", \"HIGH\", \"CRITICAL\"], \"status\":
+        [\"OPEN\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"],
+        \"frameworkCategory\": [], \"firstSeenAt\": {\"after\": \"' +
+        `${state.latestTime ?
+        C.Time.strftime(state.latestTime,'%Y-%m-%dT%H:%M:%SZ') : earliest ?
+        C.Time.strftime(earliest,'%Y-%m-%dT%H:%M:%SZ') :
+        C.Time.strftime(Date.now()/1000 - (3600*24*7),'%Y-%m-%dT%H:%M:%SZ')}` +
+        '\",\"before\": \"' + `${latest ?
+        C.Time.strftime(latest,'%Y-%m-%dT%H:%M:%SZ') :
+        C.Time.strftime(Date.now()/1000,'%Y-%m-%dT%H:%M:%SZ')}` + '\"}}}}'"
+      collectRequestHeaders:
+        - name: accept
+          value: "'application/json'"
+        - name: content-type
+          value: "'application/json'"
+      clientSecretParamValue: SET_VARIABLE_INSTEAD
+      authRequestParams:
+        - name: client_id
+          value: "`${C.vars['wiz_client_id']}`"
+        - name: client_secret
+          value: "`${C.vars['wiz_client_secret']}`"
+        - name: audience
+          value: wiz-api
+        - name: grant_type
+          value: client_credentials
+      username: SET_VARIABLE_INSTEAD
+      password: SET_VARIABLE_INSTEAD
+      authRequestHeaders: []
+    destructive: false
+    type: rest
+  input:
+    type: collection
+    staleChannelFlushMs: 10000
+    sendToRoutes: true
+    preprocess:
+      disabled: true
+    throttleRatePerSec: "0"
+    breakerRulesets:
+      - Wiz Ruleset
+    metadata:
+      - name: __packsource
+        value: "'cribl-wiz-rest-io.configuration-findings'"
+  savedState: {}
+  notifications: []
+in_wiz_vulnerabilities:
+  type: collection
+  ttl: 4h
+  ignoreGroupJobsLimit: false
+  removeFields: []
+  resumeOnBoot: false
+  schedule:
+    cronSchedule: "*/5 * * * *"
+    maxConcurrentRuns: 1
+    skippable: true
+    run:
+      rescheduleDroppedTasks: true
+      maxTaskReschedule: 1
+      logLevel: info
+      jobTimeout: 60m
+      mode: run
+      timeRangeType: relative
+      timeWarning: {}
+      expression: "true"
+      minTaskSize: 1MB
+      maxTaskSize: 10MB
+      stateTracking:
+        stateUpdateExpression: "__timestampExtracted !== false && {latestTime:
+          (state.latestTime || 0) > _time ? state.latestTime : _time}"
+        stateMergeExpression: "(prevState.latestTime || 0) > newState.latestTime ?
+          prevState : newState"
+        enabled: true
+    enabled: false
+  streamtags: []
+  workerAffinity: false
+  collector:
+    conf:
+      discovery:
+        discoverType: none
+      collectMethod: post_with_body
+      pagination:
+        type: response_body
+        maxPages: 0
+        attribute:
+          - endCursor
+          - hasNextPage
+        lastPageExpr: hasNextPage === false
+      authentication: oauth
+      timeout: 0
+      useRoundRobinDns: false
+      disableTimeFilter: false
+      decodeUrl: true
+      rejectUnauthorized: false
+      captureHeaders: false
+      stopOnEmptyResults: false
+      safeHeaders: []
+      retryRules:
+        type: backoff
+        interval: 1000
+        limit: 5
+        multiplier: 2
+        maxIntervalMs: 20000
+        codes:
+          - 429
+          - 503
+        enableHeader: true
+        retryConnectTimeout: false
+        retryConnectReset: false
+        retryHeaderName: retry-after
+      __scheduling:
+        stateTracking: {}
+      loginUrl: "`${C.vars['wiz_authentication_url']}?client_id=${C.vars['wiz_client_\
+        id']}&client_secret=${C.vars['wiz_client_secret']}&audience=wiz-api&gra\
+        nt_type=client_credentials`"
+      authHeaderKey: Authorization
+      authHeaderExpr: "`Bearer ${token}`"
+      clientSecretParamName: not_used
+      loginBody: "'content-type: application/x-www-form-urlencoded'"
+      getAuthTokenFromHeader: false
+      tokenRespAttribute: access_token
+      collectUrl: "`${C.vars['wiz_graphql_url']}`"
+      collectBody: "'{\"query\": \"query VulnerabilityFindingsPage($filterBy:
+        VulnerabilityFindingFilters, $first: Int, $after: String, $orderBy:
+        VulnerabilityFindingOrder) { vulnerabilityFindings( filterBy: $filterBy
+        first: $first after: $after orderBy: $orderBy ) { nodes { id portalUrl
+        name CVEDescription CVSSSeverity score exploitabilityScore impactScore
+        hasExploit hasCisaKevExploit status vendorSeverity firstDetectedAt
+        lastDetectedAt resolvedAt description remediation detailedName version
+        fixedVersion detectionMethod link locationPath resolutionReason
+        vulnerableAsset { ... on VulnerableAssetBase { id type name region
+        providerUniqueId cloudProviderURL cloudPlatform status subscriptionName
+        subscriptionExternalId subscriptionId tags } ... on
+        VulnerableAssetVirtualMachine { operatingSystem ipAddresses } ... on
+        VulnerableAssetServerless { runtime } ... on
+        VulnerableAssetContainerImage { imageId } ... on
+        VulnerableAssetContainer { ImageExternalId VmExternalId
+        ServerlessContainer PodNamespace PodName NodeName } } } pageInfo {
+        hasNextPage endCursor }}}\",\"variables\": {\"first\": 100' +
+        `${endCursor ? ', \"after\": \"' + endCursor+'\",' : \",\"}` +
+        '\"filterBy\": {\"id\": [], \"status\": [], \"assetType\": [],
+        \"vendorSeverity\": [], \"assetId\": [], \"vulnerabilityId\": [],
+        \"detectionMethod\": [], \"assetStatus\": [], \"firstSeenAt\":
+        {\"after\": \"' + `${state.latestTime ?
+        C.Time.strftime(state.latestTime,'%Y-%m-%dT%H:%M:%SZ') :
+        C.Time.strftime(Date.now()/1000 - (3600*24*7),'%Y-%m-%dT%H:%M:%SZ')}` +
+        '\",\"before\": \"' + `${latest ?
+        C.Time.strftime(latest,'%Y-%m-%dT%H:%M:%SZ') :
+        C.Time.strftime(Date.now()/1000,'%Y-%m-%dT%H:%M:%SZ')}` + '\"}}}}'"
+      collectRequestHeaders:
+        - name: accept
+          value: "'application/json'"
+        - name: content-type
+          value: "'application/json'"
+      clientSecretParamValue: SET_VARIABLE_INSTEAD
+      authRequestParams:
+        - name: client_id
+          value: "`${C.vars['wiz_client_id']}`"
+        - name: client_secret
+          value: "`${C.vars['wiz_client_secret']}`"
+        - name: audience
+          value: wiz-api
+        - name: grant_type
+          value: client_credentials
+      username: SET_VARIABLE_INSTEAD
+      password: SET_VARIABLE_INSTEAD
+      authRequestHeaders: []
+    destructive: false
+    type: rest
+  input:
+    type: collection
+    staleChannelFlushMs: 10000
+    sendToRoutes: true
+    preprocess:
+      disabled: true
+    throttleRatePerSec: "0"
+    breakerRulesets:
+      - Wiz Ruleset
+    metadata:
+      - name: __packsource
+        value: "'cribl-wiz-rest-io.vulnerabilities'"
+  savedState: {}
+  notifications: []
+in_wiz_issues:
+  type: collection
+  ttl: 4h
+  ignoreGroupJobsLimit: false
+  removeFields: []
+  resumeOnBoot: false
+  schedule:
+    cronSchedule: "*/5 * * * *"
+    maxConcurrentRuns: 1
+    skippable: true
+    run:
+      rescheduleDroppedTasks: true
+      maxTaskReschedule: 1
+      logLevel: info
+      jobTimeout: 60m
+      mode: run
+      timeRangeType: relative
+      timeWarning: {}
+      expression: "true"
+      minTaskSize: 1MB
+      maxTaskSize: 10MB
+      stateTracking:
+        stateUpdateExpression: "__timestampExtracted !== false && {latestTime:
+          (state.latestTime || 0) > _time ? state.latestTime : _time}"
+        stateMergeExpression: "(prevState.latestTime || 0) > newState.latestTime ?
+          prevState : newState"
+        enabled: true
+    enabled: false
+  streamtags: []
+  workerAffinity: false
+  collector:
+    conf:
+      discovery:
+        discoverType: none
+      collectMethod: post_with_body
+      pagination:
+        type: response_body
+        maxPages: 0
+        attribute:
+          - endCursor
+          - hasNextPage
+        lastPageExpr: hasNextPage === false
+      authentication: oauth
+      timeout: 0
+      useRoundRobinDns: false
+      disableTimeFilter: false
+      decodeUrl: true
+      rejectUnauthorized: false
+      captureHeaders: false
+      stopOnEmptyResults: false
+      safeHeaders: []
+      retryRules:
+        type: backoff
+        interval: 1000
+        limit: 5
+        multiplier: 2
+        maxIntervalMs: 20000
+        codes:
+          - 429
+          - 503
+        enableHeader: true
+        retryConnectTimeout: false
+        retryConnectReset: false
+        retryHeaderName: retry-after
+      __scheduling:
+        stateTracking: {}
+      loginUrl: "`${C.vars['wiz_authentication_url']}?client_id=${C.vars['wiz_client_\
+        id']}&client_secret=${C.vars['wiz_client_secret']}&audience=wiz-api&gra\
+        nt_type=client_credentials`"
+      authHeaderKey: Authorization
+      authHeaderExpr: "`Bearer ${token}`"
+      clientSecretParamName: unused
+      loginBody: "'content-type: application/x-www-form-urlencoded'"
+      getAuthTokenFromHeader: false
+      tokenRespAttribute: access_token
+      collectUrl: "`${C.vars['wiz_graphql_url']}`"
+      collectBody: >
+        '{"query": "query IssuesTable($filterBy: IssueFilters $first: Int
+        $after: String $orderBy: IssueOrder) { issues:issuesV2(filterBy:
+        $filterBy first: $first after: $after orderBy: $orderBy) { nodes { id
+        control { id name description resolutionRecommendation
+        securitySubCategories {title category {name framework {name}}}}
+        createdAt updatedAt sourceRule {id name} dueAt resolvedAt
+        statusChangedAt project { id name slug businessUnit riskProfile {
+        businessImpact } } status severity type entitySnapshot { id type
+        nativeType name status cloudPlatform cloudProviderURL providerId region
+        resourceGroupExternalId subscriptionExternalId subscriptionName
+        subscriptionTags tags externalId } notes {createdAt updatedAt text user
+        {name email} serviceAccount {name}} serviceTickets { externalId name url
+        } } pageInfo { hasNextPage endCursor } } }", "variables": {"first": 100'
+        + `${endCursor ? ', "after": "' + endCursor+'",' : ","}` + '"filterBy":
+        {"sourceRule": { "id": []}, "relatedEntity": {"type": []}, "status":
+        ["OPEN", "IN_PROGRESS", "RESOLVED", "REJECTED"], "severity":
+        ["INFORMATIONAL", "LOW", "MEDIUM", "HIGH", "CRITICAL"], "type":
+        ["TOXIC_COMBINATION", "THREAT_DETECTION", "CLOUD_CONFIGURATION"],
+        "createdAt": {"after": "' + `${state.latestTime ?
+        C.Time.strftime(state.latestTime,'%Y-%m-%dT%H:%M:%SZ') :
+        C.Time.strftime(Date.now()/1000 - (3600*24*7),'%Y-%m-%dT%H:%M:%SZ')}` +
+        '","before": "' + `${latest ?
+        C.Time.strftime(latest,'%Y-%m-%dT%H:%M:%SZ') :
+        C.Time.strftime(Date.now()/1000,'%Y-%m-%dT%H:%M:%SZ')}` + '"}}}}'
+      collectRequestHeaders:
+        - name: accept
+          value: "'application/json'"
+        - name: content-type
+          value: "'application/json'"
+      clientSecretParamValue: SET_VARIABLE_INSTEAD
+      authRequestParams:
+        - name: client_id
+          value: "`${C.vars['wiz_client_id']}`"
+        - name: client_secret
+          value: "`${C.vars['wiz_client_secret']}`"
+        - name: audience
+          value: wiz-api
+        - name: grant_type
+          value: client_credentials
+      username: SET_VARIABLE_INSTEAD
+      password: SET_VARIABLE_INSTEAD
+      authRequestHeaders: []
+    destructive: false
+    type: rest
+  input:
+    type: collection
+    staleChannelFlushMs: 10000
+    sendToRoutes: true
+    preprocess:
+      disabled: true
+    throttleRatePerSec: "0"
+    breakerRulesets:
+      - Wiz Ruleset
+    metadata:
+      - name: __packsource
+        value: "'cribl-wiz-rest-io.issues'"
+  savedState: {}
+  notifications: []
