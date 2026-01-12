@@ -10,7 +10,7 @@ This Pack is designed to collect, process, and output Wiz data via the Wiz REST 
 * Configuration Findings
 * Vulnerabilities
 
-Splunk data is mapped to the following sourcetypes:
+If the Splunk output option is enabled, data will be mapped to the following sourcetypes:
 * Audit Logs: `wiz:audit`
 * Issues: `wiz:issue`
 * Configuration Findings: `wiz:configuration_findings`
@@ -25,7 +25,7 @@ Splunk data is mapped to the following sourcetypes:
 
 ### Configure the Collectors
 
-* Obtain an `Authenticaion URL`, `API URL`, `Client ID` and `Client Secret` from your Wiz Administrator and Update the Pack variables with these values (see below for details).
+* Obtain an `Authenticaion URL`, `API URL`, `Client ID` and `Client Secret` from your Wiz Administrator and update the Pack variables with these values (see below for details).
 * Perform a **Commit & Deploy** (required for Preview to work) and then **Run > Preview** of each Collector to verify that they work correctly.
 * Schedule the Collectors, adjusting the schedule as needed. Collectors requiring State Tracking should already have it enabled.
 
@@ -43,7 +43,7 @@ Once everything is configured, perform a Commit & Deploy to enable data collecti
 
 The Pack has the following variables:
 * `wiz_authentication_url`: OAUTH URL for your Wiz deployment
-* `wiz_graphql_url`: URL of your GraphQL Wiz deployment
+* `wiz_graphql_url`: URL of your GraphQL endpoint
 * `wiz_client_id`: Your Wiz Client ID
 * `wiz_client_secret`: Your Wiz Client Secret
 * `wiz_default_splunk_index`: Default index for the Splunk output

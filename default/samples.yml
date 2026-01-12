@@ -1,0 +1,28 @@
+1Jiixj:
+  sampleName: cribl_wiz_auditlogs
+  ttl: 0
+  created: 1768000665115
+  isPackOnly: true
+  size: 6234
+  numEvents: 2
+aHWrBC:
+  sampleName: cribl_wiz_configuration_findings
+  ttl: 0
+  created: 1768000700053
+  isPackOnly: true
+  size: 82061
+  numEvents: 2
+3NUDTd:
+  sampleName: cribl_wiz_vulnerability
+  ttl: 0
+  created: 1768000727144
+  isPackOnly: true
+  size: 22323
+  numEvents: 2
+fdQRSg:
+  sampleName: cribl_wiz_issues
+  ttl: 0
+  created: 1768000748835
+  isPackOnly: true
+  size: 10449
+  numEvents: 2
