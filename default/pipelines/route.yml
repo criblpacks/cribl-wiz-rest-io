@@ -12,7 +12,8 @@ routes:
     outputExpression: null
     filter: __packsource == 'cribl-wiz-rest-io.auditlog'
     clones: []
-    output: default
+    targetContext: group
+    output: __group
   - id: ZZA7UM
     name: cribl_wiz_vulnerabilities
     final: true
@@ -23,7 +24,8 @@ routes:
     outputExpression: null
     filter: __packsource == 'cribl-wiz-rest-io.vulnerabilities'
     clones: []
-    output: default
+    targetContext: group
+    output: __group
   - id: GHKSnY
     name: cribl_wiz_configuration_findings
     final: true
@@ -34,7 +36,8 @@ routes:
     outputExpression: null
     filter: __packsource == 'cribl-wiz-rest-io.configuration-findings'
     clones: []
-    output: default
+    targetContext: group
+    output: __group
   - id: NgPNae
     name: cribl_wiz_issues
     final: true
@@ -45,7 +48,8 @@ routes:
     outputExpression: null
     filter: __packsource == 'cribl-wiz-rest-io.issues'
     clones: []
-    output: default
+    targetContext: group
+    output: __group
   - id: default
     name: default
     final: true
@@ -56,4 +60,5 @@ routes:
     outputExpression: null
     filter: "true"
     clones: []
-    output: default
+    targetContext: group
+    output: __group
